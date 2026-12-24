@@ -21,7 +21,7 @@ produces the content; a person publishes it. That's a deliberate boundary — se
 | **Crisis hold** | One call stops the queue when scheduled content becomes a liability. While held, the export pack refuses to build. |
 | **Results** | Record what published posts actually did; the performance read-back tells you what worked — and refuses to draw conclusions from too few posts. |
 | **Export** | A markdown pack with every approved post in its own copy block, in send order — or CSV for a scheduling tool. |
-| **Crew** | `social_writer`, `social_editor`, and `social_researcher` subagents, so a batch of posts isn't nine variations of one sentence and norms research stays out of the main context. |
+| **Crew** | `social_writer`, `social_editor`, `social_researcher`, and `deslop_editor` subagents, so a batch of posts isn't nine variations of one sentence and norms research stays out of the main context. `deslop_editor` strips machine-writing patterns from long drafts. |
 | **Skills** | `brand-kit-setup`, `platform-norms`, `content-calendar`, `draft-post`, `repurpose`, `engagement-prep`, `disclosure`, `crisis-response`, `performance-review`. |
 | **View** | A "Social Studio" rail panel: the queue as a board, with a copy button on every card. |
 
@@ -29,12 +29,14 @@ Platforms carried: X, LinkedIn, Instagram, Threads, Bluesky, TikTok, YouTube, Fa
 
 ## Quick start
 
+Needs protoAgent 0.231.0 or later.
+
 ```bash
 # In protoAgent — install, then enable (install is not consent)
 protoagent plugin install https://github.com/protoLabsAI/social-plugin
 ```
 
-Enable `social` in **System → Plugins**, then in chat:
+Enable `social` in **Settings → Plugins**, then in chat:
 
 ```
 Set up our brand kit.
@@ -57,6 +59,10 @@ Export what I've approved.        → a copy-ready pack
 | `data_dir` | Instance-scoped plugin store | Brand kit, queue database, exports. Point it at a synced or version-controlled folder if you want the kit in git. |
 | `brand_kit_path` | `<data_dir>/brand-kit.yaml` | Override the kit's path alone — useful when the kit lives in a repo but the queue stays local. |
 | `active_platforms` | `x, linkedin, instagram, bluesky` | The surfaces this brand actually posts to. Specs for the rest stay available on request. |
+| `writer_model` | blank | Model for the `social_writer` subagent. Blank uses the host's default routing for helper models. |
+| `editor_model` | blank | Model for the `social_editor` subagent. Same default. |
+| `researcher_model` | blank | Model for the `social_researcher` subagent. Same default. |
+| `deslop_model` | blank | Model for the `deslop_editor` subagent. Same default. |
 
 ## The brand kit
 
@@ -235,8 +241,12 @@ social_hold_queue(reason="datacentre outage, customers affected")
 ```
 
 While a hold is on, `social_export` refuses to build a publish pack, the calendar leads with
-the hold, and the board shows it. Releasing is the operator's call — the agent can stop the
-queue on its own judgment, but it doesn't restart it on its own judgment.
+the hold, and the board shows it.
+
+Releasing is the operator's call, but nothing in the code enforces that. The agent has a
+`social_release_queue` tool and is only told, in its instructions, to use it when you say so.
+Marking a post `approved` works the same way. Neither one publishes anything: a person still
+posts by hand.
 
 ## Knowing whether any of it worked
 
